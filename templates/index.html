@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PESTALERT. – Vibration Analysis Instrument</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+</head>
+<body>
+  <div class="instrument-shell">
+    <!-- A. HEADER -->
+    <header class="instrument-header">
+      <div class="wordmark-block">
+        <h1 class="wordmark">PESTALERT<span class="accent-dot">.</span></h1>
+        <p class="subtitle">VIBRATION ANALYSIS INSTRUMENT</p>
+      </div>
+
+      <div class="header-telemetry">
+        <div class="status-group">
+          <span class="meta-label">ESP32 CONNECTION</span>
+          <span id="esp32-conn-pill" class="status-pill pill-disconnected">HARDWARE DISCONNECTED</span>
+        </div>
+        <div class="status-group">
+          <span class="meta-label">MONITORING STATUS</span>
+          <span id="monitoring-pill" class="status-pill pill-neutral">STOPPED</span>
+        </div>
+        <div class="status-group">
+          <span class="meta-label">LAST RECEIVED</span>
+          <span id="last-received-time" class="mono-readout">--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- DISCONNECTION / RECONNECTION NOTICE -->
+    <div id="disconnect-banner" class="reconnect-banner">
+      <span class="banner-tag">HARDWARE DISCONNECTED</span>
+      <span id="reconnect-message">No ESP32 USB serial connection detected. Connect ESP32 via USB (115200 baud) to begin.</span>
+    </div>
+
+    <!-- B. MAIN WAVEFORM PANEL (DOMINANT ELEMENT) -->
+    <section class="panel waveform-panel" aria-label="Main Piezoelectric Waveform">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">PIEZOELECTRIC VIBRATION WAVEFORM</h2>
+          <p class="panel-subtitle">Channel 1 (GPIO34) RMS &amp; Peak Amplitude vs. Adaptive Threshold Reference</p>
+        </div>
+        <div class="waveform-meta">
+          <span id="acquisition-badge" class="acq-badge acq-offline">NO SIGNAL</span>
+        </div>
+      </div>
+
+      <div class="oscilloscope-frame">
+        <canvas id="waveformChart"></canvas>
+        <div id="waveform-overlay" class="waveform-overlay">
+          <div class="overlay-title">HARDWARE DISCONNECTED</div>
+          <div class="overlay-sub">Graph paused &mdash; waiting for live ESP32 USB Serial telemetry</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. MEASUREMENT PANEL (4 COMPACT SCIENTIFIC DISPLAYS) -->
+    <section class="measurement-grid" aria-label="Primary Vibration Measurements">
+      <article class="panel metric-card">
+        <div class="metric-label">RMS AMPLITUDE</div>
+        <div class="metric-readout">
+          <span id="val-rms" class="metric-num">--</span>
+          <span class="metric-unit">ADC counts</span>
+        </div>
+      </article>
+
+      <article class="panel metric-card">
+        <div class="metric-label">PEAK AMPLITUDE</div>
+        <div class="metric-readout">
+          <span id="val-peak" class="metric-num">--</span>
+          <span class="metric-unit">ADC counts</span>
+        </div>
+      </article>
+
+      <article class="panel metric-card">
+        <div class="metric-label">EVENTS PER MINUTE</div>
+        <div class="metric-readout">
+          <span id="val-epm" class="metric-num">--</span>
+          <span class="metric-unit">events / min</span>
+        </div>
+      </article>
+
+      <article class="panel metric-card">
+        <div class="metric-label">ACCELERATION MAGNITUDE</div>
+        <div class="metric-readout">
+          <span id="val-accel" class="metric-num">--</span>
+          <span class="metric-unit">g</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- HORIZONTAL LOWER INSTRUMENT ROW -->
+    <section class="lower-grid">
+      <!-- D. ACTIVITY CLASSIFICATION -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">ACTIVITY CLASSIFICATION</h2>
+          <span class="panel-code">EDGE LOGIC</span>
+        </div>
+        <ul class="classification-list">
+          <li class="class-row" data-mode="NORMAL">
+            <span class="class-marker marker-grey"></span>
+            <div class="class-text">
+              <span class="class-name">NORMAL</span>
+              <span class="class-note">Vibration within adaptive noise baseline</span>
+            </div>
+          </li>
+          <li class="class-row" data-mode="POSSIBLE PEST ACTIVITY">
+            <span class="class-marker marker-yellow"></span>
+            <div class="class-text">
+              <span class="class-name">POSSIBLE PEST ACTIVITY</span>
+              <span class="class-note">Repeated small bursts without large container motion</span>
+            </div>
+          </li>
+          <li class="class-row" data-mode="EXTERNAL DISTURBANCE">
+            <span class="class-marker marker-orange"></span>
+            <div class="class-text">
+              <span class="class-name">EXTERNAL DISTURBANCE</span>
+              <span class="class-note">Sudden acceleration shock rejected from counter</span>
+            </div>
+          </li>
+          <li class="class-row" data-mode="HIGH ACTIVITY">
+            <span class="class-marker marker-red"></span>
+            <div class="class-text">
+              <span class="class-name">HIGH ACTIVITY</span>
+              <span class="class-note">Valid event rate exceeded alert threshold</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- E. HARDWARE PANEL & F. CONTROLS -->
+      <section class="panel hardware-controls-panel">
+        <div>
+          <div class="panel-header">
+            <h2 class="panel-title">SENSOR CHANNELS &amp; HARDWARE</h2>
+            <span class="panel-code">DIAGNOSTICS</span>
+          </div>
+          <dl class="channel-table">
+            <div class="channel-row">
+              <dt>Piezo Sensor &ndash; GPIO34</dt>
+              <dd id="hw-piezo">--</dd>
+            </div>
+            <div class="channel-row">
+              <dt>MPU6050 &ndash; I2C</dt>
+              <dd id="hw-mpu">--</dd>
+            </div>
+            <div class="channel-row">
+              <dt>ESP32 &ndash; USB Serial</dt>
+              <dd id="hw-esp32">HARDWARE DISCONNECTED</dd>
+            </div>
+            <div class="channel-row">
+              <dt>Buzzer &ndash; GPIO25</dt>
+              <dd id="hw-buzzer">--</dd>
+            </div>
+            <div class="channel-row">
+              <dt>Status LED &ndash; GPIO2</dt>
+              <dd id="hw-led">--</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="controls-section">
+          <div class="panel-header">
+            <h2 class="panel-title">CONTROLS</h2>
+            <span id="control-feedback" class="control-feedback"></span>
+          </div>
+          <div class="controls-row">
+            <button id="btn-start" class="inst-btn inst-btn-primary" type="button">START MONITORING</button>
+            <button id="btn-stop" class="inst-btn inst-btn-secondary" type="button">STOP MONITORING</button>
+            <button id="btn-reset" class="inst-btn inst-btn-secondary" type="button">RESET COUNTER</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. EVENT HISTORY -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">EVENT HISTORY</h2>
+          <span id="history-count" class="panel-code">0 EVENTS</span>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Classification</th>
+                <th>Piezo RMS</th>
+                <th>Accel (g)</th>
+              </tr>
+            </thead>
+            <tbody id="event-history-body">
+              <tr>
+                <td colspan="4" class="empty-cell">No hardware events recorded.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- H. FOOTER -->
+    <footer class="instrument-footer">
+      <span>PestAlert &ndash; Embedded Vibration Monitoring System.</span>
+      <span>115200 Baud USB Serial &bull; Edge Decision Prototype</span>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

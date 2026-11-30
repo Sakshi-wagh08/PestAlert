@@ -1,0 +1,539 @@
+:root {
+  --bg-page: #F0F1F3;
+  --bg-panel: #FFFFFF;
+  --bg-plot: #FAFBFD;
+  --accent-orange: #EA762C;
+  --accent-orange-soft: rgba(234, 118, 44, 0.12);
+  --text-main: #262D37;
+  --text-secondary: #747B86;
+  --border-color: #E1E4E8;
+  --indicator-grey: #6B7280;
+  --indicator-yellow: #D97706;
+  --indicator-orange: #EA762C;
+  --indicator-red: #DC2626;
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.instrument-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: 0 1px 2px rgba(38, 45, 55, 0.04);
+}
+
+/* A. HEADER */
+.instrument-header {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 2px rgba(38, 45, 55, 0.04);
+}
+
+.wordmark {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.accent-dot {
+  color: var(--accent-orange);
+}
+
+.subtitle {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+
+.header-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.status-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.meta-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.mono-readout {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.pill-connected {
+  background-color: var(--accent-orange-soft);
+  border-color: var(--accent-orange);
+  color: #B45309;
+}
+
+.pill-disconnected {
+  background-color: #FEE2E2;
+  border-color: #FCA5A5;
+  color: var(--indicator-red);
+}
+
+.pill-acquiring {
+  background-color: #F3F4F6;
+  border-color: #D1D5DB;
+  color: var(--text-main);
+}
+
+.pill-neutral {
+  background-color: #F3F4F6;
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+/* DISCONNECTION BANNER */
+.reconnect-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--bg-panel);
+  border: 1px solid #FCA5A5;
+  border-left: 4px solid var(--indicator-red);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.banner-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--indicator-red);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* B. MAIN WAVEFORM PANEL */
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--text-main);
+}
+
+.panel-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.panel-code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.acq-badge {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.acq-live {
+  background-color: var(--accent-orange-soft);
+  border-color: var(--accent-orange);
+  color: #C2410C;
+}
+
+.acq-offline {
+  background-color: #F3F4F6;
+  color: var(--text-secondary);
+}
+
+.oscilloscope-frame {
+  position: relative;
+  height: 410px;
+  width: 100%;
+  background-color: var(--bg-plot);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+
+.waveform-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(250, 251, 253, 0.88);
+  text-align: center;
+  padding: 16px;
+}
+
+.overlay-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--indicator-red);
+}
+
+.overlay-sub {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* C. MEASUREMENT PANEL (4 DISPLAYS) */
+.measurement-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.metric-card {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.metric-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.metric-num {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-unit {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+/* LOWER HORIZONTAL GRID */
+.lower-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.15fr;
+  gap: 14px;
+}
+
+/* D. ACTIVITY CLASSIFICATION */
+.classification-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: #FAFBFD;
+  opacity: 0.55;
+}
+
+.class-marker {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.marker-grey { background-color: var(--indicator-grey); }
+.marker-yellow { background-color: var(--indicator-yellow); }
+.marker-orange { background-color: var(--indicator-orange); }
+.marker-red { background-color: var(--indicator-red); }
+
+.class-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.class-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+}
+
+.class-note {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.class-row.is-active {
+  opacity: 1;
+  background-color: var(--bg-panel);
+}
+
+.class-row.active-normal { border-color: var(--indicator-grey); border-left: 4px solid var(--indicator-grey); }
+.class-row.active-possible { border-color: var(--indicator-yellow); border-left: 4px solid var(--indicator-yellow); }
+.class-row.active-disturbance { border-color: var(--indicator-orange); border-left: 4px solid var(--indicator-orange); }
+.class-row.active-high { border-color: var(--indicator-red); border-left: 4px solid var(--indicator-red); }
+
+/* E. HARDWARE PANEL & F. CONTROLS */
+.hardware-controls-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.channel-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.channel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.82rem;
+}
+
+.channel-row:last-child {
+  border-bottom: none;
+}
+
+.channel-row dt {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.channel-row dd {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.channel-row dd.state-ok { color: #262D37; }
+.channel-row dd.state-warn { color: var(--indicator-orange); }
+.channel-row dd.state-err { color: var(--indicator-red); }
+.channel-row dd.state-muted { color: var(--text-secondary); }
+
+.controls-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.control-feedback {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.controls-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.inst-btn {
+  appearance: none;
+  border-radius: 4px;
+  padding: 9px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.inst-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.inst-btn-primary {
+  background-color: var(--accent-orange);
+  border-color: var(--accent-orange);
+  color: #FFFFFF;
+}
+
+.inst-btn-primary:hover:not(:disabled) {
+  background-color: #D66720;
+}
+
+.inst-btn-secondary {
+  background-color: #FAFBFD;
+  color: var(--text-main);
+}
+
+.inst-btn-secondary:hover:not(:disabled) {
+  background-color: #F0F1F3;
+  border-color: #C5CBD3;
+}
+
+/* G. EVENT HISTORY */
+.table-scroll {
+  max-height: 255px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.history-table th {
+  position: sticky;
+  top: 0;
+  background-color: #FAFBFD;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.history-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-color);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--text-main);
+}
+
+.history-table td.mode-cell {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.empty-cell {
+  font-family: inherit !important;
+  color: var(--text-secondary) !important;
+  text-align: center;
+  padding: 20px 10px !important;
+}
+
+/* H. FOOTER */
+.instrument-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1120px) {
+  .measurement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .measurement-grid {
+    grid-template-columns: 1fr;
+  }
+  .controls-row {
+    grid-template-columns: 1fr;
+  }
+  .oscilloscope-frame {
+    height: 300px;
+  }
+}
