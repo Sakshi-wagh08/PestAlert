@@ -167,6 +167,91 @@ body {
   display: none !important;
 }
 
+/* PEST ACTIVITY ALERT BANNER */
+.pest-alert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background-color: #DC2626;
+  border: 2px solid #991B1B;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+}
+
+.pest-alert-banner.alert-high {
+  background-color: #B91C1C;
+  border-color: #7F1D1D;
+  animation: pestAlertPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pestAlertPulse {
+  0%, 100% {
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+  }
+  50% {
+    box-shadow: 0 4px 22px rgba(220, 38, 38, 0.72);
+  }
+}
+
+.pest-alert-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pest-alert-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
+}
+
+.pest-alert-message {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+}
+
+.pest-alert-detail {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #FEE2E2;
+}
+
+.inst-btn-voice {
+  background-color: #FAFBFD;
+  color: var(--text-main);
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.inst-btn-voice:hover:not(:disabled) {
+  background-color: #F0F1F3;
+  border-color: #C5CBD3;
+}
+
+.inst-btn-voice.is-enabled {
+  background-color: #DC2626;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+}
+
+.inst-btn-voice.is-enabled:hover:not(:disabled) {
+  background-color: #B91C1C;
+}
+
 /* B. MAIN WAVEFORM PANEL */
 .panel-header {
   display: flex;

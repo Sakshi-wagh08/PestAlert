@@ -3,14 +3,22 @@
 
   const POLL_INTERVAL_MS = 250;
   let waveformChart = null;
+  let voiceAlertsEnabled = false;
+  let lastAnnouncedState = null;
 
   const els = {
     esp32ConnPill: document.getElementById("esp32-conn-pill"),
     monitoringPill: document.getElementById("monitoring-pill"),
     lastReceivedTime: document.getElementById("last-received-time"),
+    btnVoiceToggle: document.getElementById("btn-voice-toggle"),
 
     disconnectBanner: document.getElementById("disconnect-banner"),
     reconnectMessage: document.getElementById("reconnect-message"),
+
+    pestAlertBanner: document.getElementById("pest-alert-banner"),
+    pestAlertTag: document.getElementById("pest-alert-tag"),
+    pestAlertMessage: document.getElementById("pest-alert-message"),
+    pestAlertDetail: document.getElementById("pest-alert-detail"),
 
     acqBadge: document.getElementById("acquisition-badge"),
     waveformOverlay: document.getElementById("waveform-overlay"),
@@ -133,6 +141,74 @@
     el.className = cls;
   }
 
+  const PEST_ALERT_STATES = {
+    "POSSIBLE PEST ACTIVITY": {
+      tag: "WARNING",
+      bannerText: "\u26A0\uFE0F POSSIBLE PEST ACTIVITY DETECTED!",
+      speechText: "Warning! Possible pest activity detected.",
+      highSeverity: false,
+    },
+    "HIGH ACTIVITY": {
+      tag: "CRITICAL ALERT",
+      bannerText: "\uD83D\uDEA8 HIGH PEST ACTIVITY DETECTED!",
+      speechText: "Alert! High pest activity detected!",
+      highSeverity: true,
+    },
+  };
+
+  function isSpeechSupported() {
+    return (
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window &&
+      typeof SpeechSynthesisUtterance !== "undefined"
+    );
+  }
+
+  function speakAlert(text) {
+    if (!isSpeechSupported() || !text) {
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function updatePestAlert(sensor, connected) {
+    const activeMode = connected && sensor && sensor.mode ? sensor.mode : null;
+    const alertCfg = activeMode ? PEST_ALERT_STATES[activeMode] || null : null;
+
+    if (els.pestAlertBanner) {
+      if (alertCfg) {
+        els.pestAlertBanner.classList.remove("hidden");
+        els.pestAlertBanner.classList.toggle("alert-high", alertCfg.highSeverity);
+        if (els.pestAlertTag) els.pestAlertTag.textContent = alertCfg.tag;
+        if (els.pestAlertMessage) els.pestAlertMessage.textContent = alertCfg.bannerText;
+        if (els.pestAlertDetail) {
+          els.pestAlertDetail.textContent =
+            `Events/min: ${formatReadout(sensor.events_per_minute, 0)} | ` +
+            `Piezo RMS: ${formatReadout(sensor.piezo_rms, 2)} ADC`;
+        }
+      } else {
+        els.pestAlertBanner.classList.add("hidden");
+        els.pestAlertBanner.classList.remove("alert-high");
+        if (els.pestAlertMessage) els.pestAlertMessage.textContent = "";
+        if (els.pestAlertDetail) els.pestAlertDetail.textContent = "";
+      }
+    }
+
+    const nextState = connected ? activeMode || "UNKNOWN" : "DISCONNECTED";
+    if (nextState !== lastAnnouncedState) {
+      lastAnnouncedState = nextState;
+      if (voiceAlertsEnabled && alertCfg) {
+        speakAlert(alertCfg.speechText);
+      }
+    }
+  }
+
   function updateClassification(mode, connected) {
     classRows.forEach((row) => {
       row.classList.remove(
@@ -177,9 +253,7 @@
   }
 
   function updateChart(history, connected) {
-    if (!waveformChart) return;
-    if (!connected) {
-      // Do not fabricate or append new points while hardware is disconnected
+    if (!waveformChart || !connected) {
       return;
     }
     const recent = (history || []).slice(-100);
@@ -195,7 +269,6 @@
     const monitoringEnabled = Boolean(status.monitoring_enabled);
     const serialInfo = status.serial || {};
 
-    // Header
     if (connected) {
       els.esp32ConnPill.textContent = `CONNECTED (${serialInfo.port || "USB"})`;
       els.esp32ConnPill.className = "status-pill pill-connected";
@@ -217,7 +290,6 @@
 
     els.lastReceivedTime.textContent = status.last_received_time || "--";
 
-    // Disconnection banner & waveform overlay
     els.disconnectBanner.classList.toggle("hidden", connected);
     if (!connected) {
       els.reconnectMessage.textContent =
@@ -237,7 +309,6 @@
       els.acqBadge.className = "acq-badge acq-offline";
     }
 
-    // 4 Measurement Displays (always "--" when disconnected)
     if (connected) {
       els.valRms.textContent = formatReadout(sensor.piezo_rms, 2);
       els.valPeak.textContent = formatReadout(sensor.piezo_peak, 0);
@@ -250,10 +321,9 @@
       els.valAccel.textContent = "--";
     }
 
-    // Classification
     updateClassification(sensor.mode, connected);
+    updatePestAlert(sensor, connected);
 
-    // Hardware Panel (actual diagnostics only)
     if (connected) {
       setChannelText(
         els.hwPiezo,
@@ -288,11 +358,9 @@
       setChannelText(els.hwLed, "--", "state-muted");
     }
 
-    // Controls state
     els.btnStart.disabled = connected && monitoringEnabled;
     els.btnStop.disabled = !monitoringEnabled;
 
-    // Waveform & Event History
     if (historyPayload) {
       updateChart(historyPayload.history, connected);
       updateEventHistory(historyPayload.event_history || []);
@@ -323,10 +391,36 @@
     } catch (_) {
       els.esp32ConnPill.textContent = "SERVER UNREACHABLE";
       els.esp32ConnPill.className = "status-pill pill-disconnected";
+      updatePestAlert(null, false);
     }
   }
 
   function bindControls() {
+    if (els.btnVoiceToggle) {
+      if (!isSpeechSupported()) {
+        els.btnVoiceToggle.disabled = true;
+        els.btnVoiceToggle.textContent = "VOICE UNSUPPORTED";
+      } else {
+        els.btnVoiceToggle.addEventListener("click", () => {
+          voiceAlertsEnabled = !voiceAlertsEnabled;
+          els.btnVoiceToggle.classList.toggle("is-enabled", voiceAlertsEnabled);
+          els.btnVoiceToggle.setAttribute("aria-pressed", String(voiceAlertsEnabled));
+          els.btnVoiceToggle.textContent = voiceAlertsEnabled
+            ? "VOICE ALERTS: ON"
+            : "ENABLE VOICE ALERTS";
+
+          if (voiceAlertsEnabled) {
+            const activeCfg = PEST_ALERT_STATES[lastAnnouncedState];
+            speakAlert(activeCfg ? activeCfg.speechText : "Voice alerts enabled.");
+            els.controlFeedback.textContent = "Voice alerts enabled.";
+          } else {
+            window.speechSynthesis.cancel();
+            els.controlFeedback.textContent = "Voice alerts muted.";
+          }
+        });
+      }
+    }
+
     els.btnStart.addEventListener("click", async () => {
       await apiJson("/api/start", "POST");
       els.controlFeedback.textContent = "Start command sent.";

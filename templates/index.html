@@ -23,11 +23,17 @@
         </div>
         <div class="status-group">
           <span class="meta-label">MONITORING STATUS</span>
-          <span id="monitoring-pill" class="status-pill pill-neutral">STOPPED</span>
+          <span id="monitoring-pill" class="status-pill pill-neutral">OFFLINE</span>
         </div>
         <div class="status-group">
           <span class="meta-label">LAST RECEIVED</span>
           <span id="last-received-time" class="mono-readout">--</span>
+        </div>
+        <div class="status-group">
+          <span class="meta-label">VOICE ALERTS</span>
+          <button id="btn-voice-toggle" class="inst-btn inst-btn-voice" type="button" aria-pressed="false">
+            ENABLE VOICE ALERTS
+          </button>
         </div>
       </div>
     </header>
@@ -36,6 +42,15 @@
     <div id="disconnect-banner" class="reconnect-banner">
       <span class="banner-tag">HARDWARE DISCONNECTED</span>
       <span id="reconnect-message">No ESP32 USB serial connection detected. Connect ESP32 via USB (115200 baud) to begin.</span>
+    </div>
+
+    <!-- PEST ACTIVITY ALERT BANNER -->
+    <div id="pest-alert-banner" class="pest-alert-banner hidden" role="alert" aria-live="assertive">
+      <div class="pest-alert-main">
+        <span id="pest-alert-tag" class="pest-alert-tag">ALERT</span>
+        <span id="pest-alert-message" class="pest-alert-message"></span>
+      </div>
+      <span id="pest-alert-detail" class="pest-alert-detail"></span>
     </div>
 
     <!-- B. MAIN WAVEFORM PANEL (DOMINANT ELEMENT) -->
